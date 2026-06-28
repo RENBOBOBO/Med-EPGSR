@@ -1,0 +1,18 @@
+datasets:
+  vqa_med_2019:
+    data_type: images # [images|videos|features]
+
+    build_info:
+      annotations:
+        train:
+          storage:
+              - /hy-tmp/MedVQA/data/VQAMed2019/train.json
+        val:
+          storage:
+              - /hy-tmp/MedVQA/data/VQAMed2019/val.json
+        test:
+          storage:
+              - /hy-tmp/MedVQA/data/VQAMed2019/test.json
+      images:
+          storage: /hy-tmp/MedVQA/data/VQAMed2019/images
+

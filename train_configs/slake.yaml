@@ -1,0 +1,84 @@
+# =============================================================================
+# SLAKE继续训练配置文件 (B方案: 重置学习率调度器)
+# continue training from epoch 15 best checkpoint to epoch 25
+# 
+# first 15 epoch config summary:
+# - init_lr: 3e-5, min_lr: 1e-5, warmup_steps: 200
+# - max_epoch: 15, output_dir: "outputs/vqa_slake_pe_lora"
+# - 验证集结果: Close Accuracy 90.40%, Open Recall 86.53%
+# 
+# continue training goals:
+# - Close Accuracy ≥ 91%, Open Recall ≥ 89.47%
+# - 训练轮数: 第16-25轮 (共10轮)
+# =============================================================================
+
+model:
+  arch: med_vlm
+  model_type: pretrain_vicuna0
+  max_txt_len: 160
+  end_sym: "###"
+  prompt_path: ""
+  prompt_template: '###Human: {} ###Assistant: '
+  chat_template: False
+  q_former_model: "/hy-tmp/MedVQA/models/blip2_pretrained_flant5xxl.pth"  # use local path
+  ckpt: ""  # ← 填入 Stage2 产出的 checkpoint_best.pth 路径
+  freeze_vit: False  # keep PE LoRA fine-tuning
+  freeze_qformer: False
+  setting: "lora"
+  lora_r: 4
+  lora_alpha: 8
+  vit_model: "pe_lang_g14_448_tiling"  # same PE model as previous stage
+  pe_model_path: "/hy-tmp/MedVQA/models/PE-Lang-G14-448-Tiling.pt"  # correct model path
+  has_qformer: True
+  vit_lora_r: 4
+  vit_lora_alpha: 8
+
+
+
+
+datasets:
+  slake:
+    batch_size: 1
+    vis_processor:
+      train:
+        name: "blip2_image_train"
+        image_size: 448
+      eval:
+        name: "blip2_image_eval"
+        image_size: 448
+    text_processor:
+      train:
+        name: "blip_caption"
+      eval:
+        name: "blip_caption"
+
+run:
+  task: vqa
+  # optimizer - continue training config (plan B: reset LR scheduler)
+  lr_sched: "linear_warmup_cosine_lr"
+  init_lr: 3e-5      # 前15轮: 3e-5 -> 继续训练: 2e-5 (稍微降低，更稳定)
+  min_lr: 1e-5       # 前15轮: 1e-5 -> 继续训练: 5e-6 (降低最小学习率)
+  warmup_lr: 1e-6    # 前15轮: 1e-6 -> 继续训练: 1e-6 (保持不变)
+
+  weight_decay: 0.05
+  max_epoch: 15      # current stage epochs (increase and set model.ckpt to continue)
+  num_workers: 4
+  warmup_steps: 200  # 前15轮: 200 -> 继续训练: 100 (减少warmup，模型已预热)
+
+  seed: 42
+  output_dir: "outputs/vqa_slake_pe_lora"  # continue training output directory (前15轮: 相同目录)
+
+  amp: True
+  resume_ckpt_path: null  # use ckpt param, not resume_ckpt_path
+  # 与 rad 一致：除 checkpoint_best 外每轮另存 checkpoint_{epoch}.pth
+  save_every_epoch: true
+
+  evaluate: False     # continue training mode (前15轮: True -> 继续训练: False)
+  train_splits: ["train"]  # restore training set
+  valid_splits: ["val"]    # 恢复验证集
+  test_splits: ["test"]    # auto test-set eval after training
+
+  device: "cuda"
+  world_size: 2
+  dist_url: "env://"
+  distributed: True  # single GPU training, consistent with previous stage

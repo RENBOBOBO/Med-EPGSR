@@ -1,0 +1,23 @@
+datasets:
+  slake:
+    data_type: images # [images|videos|features]
+
+    build_info:
+      annotations:
+        train:
+          # url:  # 注释掉URL，使用本地数据
+          #     - https://huggingface.co/datasets/BoKelvin/SLAKE/blob/main/train.json
+          storage:
+              - /hy-tmp/MedVQA/data/slake/train.json
+        val:
+          # url:  # 注释掉URL，使用本地数据
+          #    - https://huggingface.co/datasets/BoKelvin/SLAKE/blob/main/validation.json
+          storage:
+              - /hy-tmp/MedVQA/data/slake/validation.json
+        test:
+          # url:  # 注释掉URL，使用本地数据
+          #     - https://huggingface.co/datasets/BoKelvin/SLAKE/blob/main/test.json
+          storage:
+              - /hy-tmp/MedVQA/data/slake/test.json
+      images:
+          storage: /hy-tmp/MedVQA/data/slake/imgs

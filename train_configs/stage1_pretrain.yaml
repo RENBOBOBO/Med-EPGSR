@@ -1,0 +1,66 @@
+# Stage1: Image-Text Pre-training Configuration
+# 第一阶段：图像-文本预训练配置
+
+# Model Configuration
+model:
+  arch: med_vlm
+  model_type: pretrain_vicuna0
+  end_sym: "###"
+  prompt_template: '###Human: {} ###Assistant: '
+  chat_template: False
+  freeze_vit: False  # Enable PE LoRA fine-tuning (False = LoRA enabled)
+  freeze_qformer: True  # Stage 1: freeze Q-Former; Stage 2: unfreeze
+  q_former_model: "/hy-tmp/MedVQA/models/blip2_pretrained_flant5xxl.pth"
+  vit_model: "pe_lang_g14_448_tiling"
+  pe_model_path: "/hy-tmp/MedVQA/models/PE-Lang-G14-448-Tiling.pt"
+  has_qformer: True
+  vit_lora_r: 4
+  vit_lora_alpha: 8
+  # LoRA layer config: keep consistent with Stage 2
+  vit_lora_start_layer: 0
+  vit_lora_end_layer: 46
+  use_grad_checkpoint: true  # enable gradient checkpoint in model config
+  llama_model: "/hy-tmp/MedVQA/models/models--Vision-CAIR--vicuna-7b/snapshots/0abeb8872d75421e58ec146c39b31f5dc78c7613"
+
+datasets:
+  roco_caption:
+    batch_size: 6  # increase batch size for more stable gradients
+    vis_processor:
+      train:
+        name: "blip2_image_train"
+        image_size: 448
+    text_processor:
+      train:
+        name: "blip_caption"
+      eval:
+        name: "blip_caption"
+    sample_ratio: 1  # single dataset, no weighting needed
+
+run:
+  task: image_text_pretrain
+  # optimizer
+  lr_sched: "linear_warmup_cosine_lr"
+  init_lr: 1e-4
+  min_lr: 8e-5
+  warmup_lr: 1e-6
+
+  weight_decay: 0.05
+  max_epoch: 20
+  num_workers: 4
+  warmup_steps: 5000  # reduce warmup steps for faster LR ramp-up
+
+  seed: 42
+  output_dir: "outputs/stage1_pe_lora"
+
+  amp: true
+  resume_ckpt_path: null
+
+  evaluate: False
+  train_splits: ["train"]
+
+  device: "cuda"
+  world_size: 2  # 使用2张GPU
+  dist_url: "env://"
+  distributed: True
+  use_grad_checkpoint: true  # enable gradient checkpoint for stable training
+  accum_grad_iters: 3  # 梯度累积步数，有效 batch = 6×2GPU×3 = 36

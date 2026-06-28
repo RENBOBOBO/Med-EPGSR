@@ -1,0 +1,76 @@
+model:
+  arch: med_vlm
+  model_type: pretrain_vicuna0
+
+  max_txt_len: 160
+  end_sym: "###"
+  prompt_path: ""
+  prompt_template: '###Human: {} ###Assistant: '
+  ckpt: ""  # ← 填入 Stage1 产出的 checkpoint_best.pth 路径
+  freeze_vit: False  # keep PE LoRA fine-tuning
+  freeze_qformer: False  # Stage 2 unfreeze Q-Former for fine-tuning
+  q_former_model: "/hy-tmp/MedVQA/models/blip2_pretrained_flant5xxl.pth"
+  vit_model: "pe_lang_g14_448_tiling"  # 使用与第一阶段相同的PE模型
+  pe_model_path: "/hy-tmp/MedVQA/models/PE-Lang-G14-448-Tiling.pt"  # correct model path
+  has_qformer: True
+  vit_lora_r: 4
+  vit_lora_alpha: 8
+  # layer count experiment: 15-layer LoRA test
+  vit_lora_start_layer: 0
+  vit_lora_end_layer: 46
+  use_grad_checkpoint: false  # disable grad checkpoint (set true to trade speed for memory)
+  llama_model: "/hy-tmp/MedVQA/models/models--Vision-CAIR--vicuna-7b/snapshots/0abeb8872d75421e58ec146c39b31f5dc78c7613"
+
+datasets:
+  pmc_vqa:
+    batch_size: 4  # reduce batch size to avoid OOM
+    vis_processor:
+      train:
+        name: "blip2_image_train"
+        image_size: 448
+      eval:
+        name: "blip2_image_eval"
+        image_size: 448
+    text_processor:
+      train:
+        name: "blip_caption"
+      eval:
+        name: "blip_caption"
+
+run:
+  task: vqa  # Stage 2 uses VQA task
+  # optimizer
+  lr_sched: "linear_warmup_cosine_lr"
+  init_lr: 3e-5
+  min_lr: 1e-5
+  warmup_lr: 1e-6
+
+  weight_decay: 0.05
+  max_epoch: 10
+  num_workers: 4
+  warmup_steps: 1000  # 313k 样本下需要更长 warmup
+
+  seed: 42
+  output_dir: "outputs/stage2_pe_lora"  # set output directory
+
+  amp: True
+  resume_ckpt_path: ""  # ← 同阶段续训时填入 checkpoint 路径；跨阶段初始化用 model.ckpt
+
+  # VQA任务特定配置
+  num_beams: 3
+  max_len: 25
+  min_len: 1
+  inference_method: "rank"
+  num_ans_candidates: 128
+
+  evaluate: False
+  train_splits: ["train"]
+  valid_splits: ["val"]   # 每轮在验证集评估，用于选 best checkpoint
+  test_splits: ["val"]    # 训练结束后在 val 上最终评估
+
+  save_every_epoch: true   # 每轮保存，便于后续选择
+
+  device: "cuda"
+  world_size: 2  # 使用2张GPU
+  dist_url: "env://"
+  distributed: True  # enable distributed training

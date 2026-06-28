@@ -1,0 +1,34 @@
+# Ablation: PE-QFormer-Vicuna (standard base model, no EPGSR)
+model:
+  arch: med_vlm
+  model_type: pretrain_vicuna0
+  max_txt_len: 160
+  end_sym: "###"
+  prompt_template: '###Human: {} ###Assistant: '
+  freeze_vit: False; freeze_qformer: False
+  has_qformer: True
+  q_former_model: "/path/to/blip2_pretrained_flant5xxl.pth"
+  vit_model: "pe_lang_g14_448_tiling"
+  pe_model_path: "/path/to/PE-Lang-G14-448-Tiling.pt"
+  vit_lora_r: 4; vit_lora_alpha: 8
+  vit_lora_start_layer: 0; vit_lora_end_layer: 46
+  setting: "lora"; lora_r: 8; lora_alpha: 16
+  llama_model: "/path/to/vicuna-7b"
+
+datasets:
+  vqa_rad:
+    batch_size: 1
+    vis_processor: {train: {name: "blip2_image_train", image_size: 448}, eval: {name: "blip2_image_eval", image_size: 448}}
+    text_processor: {train: {name: "blip_caption"}, eval: {name: "blip_caption"}}
+
+run:
+  task: vqa
+  lr_sched: "linear_warmup_cosine_lr"
+  init_lr: 3e-5; min_lr: 1e-5; warmup_lr: 1e-6
+  weight_decay: 0.05; max_epoch: 15; num_workers: 4; warmup_steps: 200
+  accum_grad_iters: 6
+  seed: 42
+  output_dir: "outputs/ablation_pe_qformer"
+  amp: True; resume_ckpt_path: null
+  evaluate: False; train_splits: ["train"]; valid_splits: ["val"]; test_splits: ["test"]
+  device: "cuda"; world_size: 2; distributed: True

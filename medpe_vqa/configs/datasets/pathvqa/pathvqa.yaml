@@ -1,0 +1,18 @@
+datasets:
+  pathvqa:
+    data_type: images # [images|videos|features]
+
+    build_info:
+      annotations:
+        train:
+          storage:
+              - /hy-tmp/MedVQA/data/pathvqa/trainset.json
+        val:
+          storage:
+              - /hy-tmp/MedVQA/data/pathvqa/valset.json
+        test:
+          storage:
+              - /hy-tmp/MedVQA/data/pathvqa/testset.json
+      images:
+          storage: /hy-tmp/MedVQA/data/pathvqa/images
+

@@ -1,0 +1,6 @@
+This directory contains a minimal subset of Meta’s perception_models project
+(core/vision_encoder: pe.py, rope.py, config.py) required to construct
+VisionTransformer with PE-Lang-G14-448-Tiling.
+
+Full upstream repository: https://github.com/facebookresearch/perception_models
+SPDX-License-Identifier: Apache-2.0 (see LICENSE.PE)

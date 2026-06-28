@@ -1,0 +1,10 @@
+datasets:
+  roco_caption:
+    data_type: images # [images|videos|features]
+    build_info:
+      annotations:
+        train:
+          storage:
+            - /hy-tmp/MedVQA/data/roco/train/radiology/captions.json
+      images:
+        storage: /hy-tmp/MedVQA/data/roco/train/radiology/images

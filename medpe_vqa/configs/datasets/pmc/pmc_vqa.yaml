@@ -1,0 +1,12 @@
+datasets:
+  pmc_vqa:
+    data_type: images # [images|videos|features]
+    build_info:
+      annotations:
+        train:
+          storage: /hy-tmp/MedVQA/data/pmc_vqa/train_90.csv
+        val:
+          storage: /hy-tmp/MedVQA/data/pmc_vqa/val_10.csv
+      images:
+        storage: /hy-tmp/MedVQA/data/pmc_vqa/images
+

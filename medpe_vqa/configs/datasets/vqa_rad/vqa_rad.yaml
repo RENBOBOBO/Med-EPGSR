@@ -1,0 +1,17 @@
+datasets:
+  vqa_rad:
+    data_type: images # [images|videos|features]
+
+    build_info:
+      annotations:
+        train:
+          storage:
+              - /hy-tmp/MedVQA/data/vqa_rad/trainset.json
+        val:
+          storage:
+              - /hy-tmp/MedVQA/data/vqa_rad/validation.json
+        test:
+          storage:
+              - /hy-tmp/MedVQA/data/vqa_rad/testset.json
+      images:
+          storage: /hy-tmp/MedVQA/data/vqa_rad/images
